@@ -178,6 +178,14 @@ public class SaleService {
     }
 
     @Transactional
+    public SaleResponse attachCustomer(Long saleId, Long customerId, AppUser actingUser) {
+        Sale sale = findEditableSale(saleId, actingUser);
+        sale.attachCustomer(resolveCustomer(customerId));
+        saleRepository.saveAndFlush(sale);
+        return toResponse(sale.getId());
+    }
+
+    @Transactional
     public SaleResponse confirmSale(Long saleId, AppUser actingUser) {
         Sale sale = findEditableSale(saleId, actingUser);
         if (sale.getItems().isEmpty()) {

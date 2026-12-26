@@ -1,0 +1,12 @@
+<service>
+  <id>ShopFlowBackend</id>
+  <name>ShopFlow Backend</name>
+  <description>Local ShopFlow API and database used by the ShopFlow desktop application.</description>
+  <executable>%BASE%\jre\bin\java.exe</executable>
+  <arguments>-Dloader.main=com.example.shopflow.desktop.DesktopLauncher -cp "%BASE%\app\shopflow-backend.jar" org.springframework.boot.loader.launch.PropertiesLauncher</arguments>
+  <workingdirectory>%BASE%</workingdirectory>
+  <logpath>%BASE%\logs</logpath>
+  <log mode="roll" />
+  <onfailure action="restart" delay="10 sec" />
+  <stoptimeout>40 sec</stoptimeout>
+</service>

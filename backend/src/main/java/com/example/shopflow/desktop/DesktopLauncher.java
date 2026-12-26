@@ -22,6 +22,7 @@ public final class DesktopLauncher {
         EmbeddedPostgres postgres = EmbeddedPostgres.builder()
                 .setDataDirectory(dataDirectory)
                 .setPort(resolvePort())
+                .setServerConfig("listen_addresses", "127.0.0.1")
                 .start();
         System.setProperty("spring.datasource.url", postgres.getJdbcUrl("postgres", "postgres"));
         System.setProperty("spring.datasource.username", "postgres");

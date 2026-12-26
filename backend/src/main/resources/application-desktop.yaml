@@ -12,6 +12,7 @@ app:
       secret: ${JWT_SECRET:ZGVza3RvcC1zaG9wZmxvdy1zaW5nbGUtbWFjaGluZS1zZWNyZXQ=}
 
 server:
+  address: 127.0.0.1
   port: 8090
 
 logging:

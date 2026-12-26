@@ -91,6 +91,19 @@ Features and components are being implemented incrementally according to the pro
 ## License
 
 No license has been specified yet.
+## Desktop install
+
+The Windows installer is self-contained: it ships the Flutter client, the backend, a Java runtime and an embedded PostgreSQL, so a clean machine needs nothing installed first. It creates and starts a `ShopFlowBackend` service and keeps the database in `%LOCALAPPDATA%\ShopFlow\data`. Both the API and the database listen on `127.0.0.1` only.
+
+The first run seeds a starter catalogue and two demo accounts:
+
+| Account | Password | Role |
+| --- | --- | --- |
+| `manager@shopflow.local` | `ShopFlow123!` | MANAGER |
+| `cashier@shopflow.local` | `ShopFlow123!` | CASHIER |
+
+These are demo credentials, printed here so the installer can be tried immediately. Change both passwords from the Users screen after the first sign-in, and do not carry them into a shop that holds real data. A server deployment does not seed them at all; it uses the `desktop` profile only for the desktop build.
+
 ## Configuration
 
 The backend reads its database connection and signing secret from the environment:

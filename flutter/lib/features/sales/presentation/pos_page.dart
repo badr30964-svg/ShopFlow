@@ -10,6 +10,7 @@ import '../../../shared/widgets/filter_field.dart';
 import '../../../shared/widgets/loading_view.dart';
 import '../../../shared/widgets/page_scaffold.dart';
 import '../../connectivity/data/offline_queue.dart';
+import '../../connectivity/presentation/connectivity_controller.dart';
 import '../../customers/data/customer_service.dart';
 import '../../customers/domain/customer.dart';
 import '../../inventory/data/inventory_service.dart';
@@ -27,7 +28,7 @@ class PosPage extends StatefulWidget {
     required this.customerService,
     required this.saleService,
     required this.offlineQueue,
-    required this.onQueued,
+    required this.connectivity,
   });
 
   final ProductService productService;
@@ -35,7 +36,7 @@ class PosPage extends StatefulWidget {
   final CustomerService customerService;
   final SaleService saleService;
   final OfflineQueue offlineQueue;
-  final Future<void> Function() onQueued;
+  final ConnectivityController connectivity;
 
   @override
   State<PosPage> createState() => _PosPageState();
@@ -166,7 +167,7 @@ class _PosPageState extends State<PosPage> {
                 .toList(),
           ),
         );
-        await widget.onQueued();
+        await widget.connectivity.markOffline();
       }
       if (!mounted) {
         return;
@@ -253,7 +254,9 @@ class _PosPageState extends State<PosPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          if (_error != null) ...<Widget>[
+          if (_error != null &&
+              !(widget.connectivity.online &&
+                  _error!.startsWith('No connection'))) ...<Widget>[
             ErrorBanner(message: _error!),
             const SizedBox(height: 16),
           ],

@@ -103,7 +103,7 @@ class AppRouter {
     customerService: dependencies.customers,
     saleService: dependencies.sales,
     offlineQueue: dependencies.offlineQueue,
-    onQueued: connectivity.refreshPending,
+    connectivity: connectivity,
   );
 
   Route<dynamic> _page(Widget child, String name) {

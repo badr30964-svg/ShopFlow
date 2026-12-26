@@ -67,6 +67,12 @@ class ConnectivityController extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> markOffline() async {
+    _online = false;
+    _pending = await _queue.count();
+    notifyListeners();
+  }
+
   Future<void> refreshPending() async {
     _pending = await _queue.count();
     notifyListeners();

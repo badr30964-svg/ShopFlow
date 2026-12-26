@@ -13,9 +13,9 @@ void main() {
   };
 
   test('cashier navigation hides every manager destination', () {
-    final visible = AppShell.visibleDestinations(isManager: false)
-        .map((AppDestination item) => item.route)
-        .toSet();
+    final visible = AppShell.visibleDestinations(
+      isManager: false,
+    ).map((AppDestination item) => item.route).toSet();
     for (final String route in managerOnly) {
       expect(visible.contains(route), isFalse, reason: 'cashier sees $route');
     }
@@ -24,9 +24,9 @@ void main() {
   });
 
   test('manager navigation shows every destination', () {
-    final visible = AppShell.visibleDestinations(isManager: true)
-        .map((AppDestination item) => item.route)
-        .toSet();
+    final visible = AppShell.visibleDestinations(
+      isManager: true,
+    ).map((AppDestination item) => item.route).toSet();
     for (final String route in managerOnly) {
       expect(visible.contains(route), isTrue, reason: 'manager misses $route');
     }

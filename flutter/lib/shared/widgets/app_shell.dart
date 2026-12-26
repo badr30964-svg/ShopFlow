@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../app/router/app_routes.dart';
 import '../../features/auth/presentation/auth_controller.dart';
+import '../../features/connectivity/presentation/connectivity_controller.dart';
 import '../theme/app_theme.dart';
 
 typedef AppDestination = ({
@@ -96,6 +97,7 @@ class AppShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthController>();
+    final connectivity = context.watch<ConnectivityController>();
     final items = destinations
         .where((AppDestination item) => !item.manager || auth.isManager)
         .toList();
@@ -121,9 +123,28 @@ class AppShell extends StatelessWidget {
                         icon: const Icon(Icons.menu),
                       ),
                     ),
-                  const Icon(Icons.circle, size: 10, color: AppTheme.success),
+                  Icon(
+                    Icons.circle,
+                    size: 10,
+                    color: connectivity.online
+                        ? AppTheme.success
+                        : AppTheme.danger,
+                  ),
                   const SizedBox(width: 8),
-                  const Text('Online'),
+                  Text(connectivity.online ? 'Online' : 'Offline'),
+                  if (connectivity.pending > 0) ...<Widget>[
+                    const SizedBox(width: 10),
+                    Text(
+                      '${connectivity.pending} queued',
+                      style: const TextStyle(color: AppTheme.danger),
+                    ),
+                    TextButton(
+                      onPressed: connectivity.syncing
+                          ? null
+                          : connectivity.sync,
+                      child: const Text('Sync now'),
+                    ),
+                  ],
                   const Spacer(),
                   Text(auth.user?.fullName ?? ''),
                   const SizedBox(width: 10),

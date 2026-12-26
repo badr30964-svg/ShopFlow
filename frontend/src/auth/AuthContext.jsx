@@ -15,8 +15,11 @@ function readSession() {
   }
 }
 
+const restoredSession = readSession()
+setAccessToken(restoredSession?.accessToken ?? null)
+
 export function AuthProvider({ children }) {
-  const [session, setSession] = useState(readSession)
+  const [session, setSession] = useState(restoredSession)
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {

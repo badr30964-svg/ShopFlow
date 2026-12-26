@@ -10,6 +10,10 @@ import { catalogApi, customerApi, inventoryApi, salesApi } from '../services/sho
 
 const PAYMENT_METHODS = ['CASH', 'CARD', 'WALLET', 'BANK_TRANSFER']
 
+function money(value) {
+  return Number(value ?? 0).toFixed(2)
+}
+
 export default function PosPage() {
   const [search, setSearch] = useState('')
   const [cart, setCart] = useState([])
@@ -236,7 +240,7 @@ export default function PosPage() {
             </button>
           </div>
 
-          {sale ? (
+          {sale && !receipt ? (
             <form onSubmit={takePayment} style={{ marginTop: 18 }}>
               <h3>Payment for {sale.invoiceNumber}</h3>
               <div className="form-row">
@@ -281,10 +285,10 @@ export default function PosPage() {
                 {receipt.lines
                   .map(
                     (line) =>
-                      `${line.quantity} x ${line.productName} = ${line.subtotal}`,
+                      `${money(line.quantity)} x ${line.productName} = ${money(line.subtotal)}`,
                   )
                   .join('\n')}
-                {`\nSubtotal: ${receipt.subtotal}\nDiscount: ${receipt.discountAmount}\nTax: ${receipt.taxAmount}\nTotal: ${receipt.totalAmount}`}
+                {`\nSubtotal: ${money(receipt.subtotal)}\nDiscount: ${money(receipt.discountAmount)}\nTax: ${money(receipt.taxAmount)}\nTotal: ${money(receipt.totalAmount)}`}
               </div>
               <button type="button" className="secondary" onClick={resetSale}>
                 New sale

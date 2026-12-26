@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import ActiveBadge from '../components/ActiveBadge'
 import DataTable from '../components/DataTable'
 import ErrorBanner from '../components/ErrorBanner'
 import Field from '../components/Field'
@@ -60,9 +61,7 @@ export default function CustomersPage() {
       key: 'active',
       header: 'Status',
       render: (row) => (
-        <span className={`badge badge-${row.active ? 'positive' : 'negative'}`}>
-          {row.active ? 'Active' : 'Inactive'}
-        </span>
+        <ActiveBadge active={row.active} />
       ),
     },
     {
@@ -90,6 +89,7 @@ export default function CustomersPage() {
         description="Customer records, balances and payment history."
         actions={
           <input
+            className="filter-input"
             placeholder="Search by name or phone"
             value={search}
             onChange={(event) => setSearch(event.target.value)}

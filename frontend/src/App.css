@@ -405,3 +405,7 @@ textarea {
     flex-direction: column;
   }
 }
+
+.filter-input {
+  min-width: 260px;
+}

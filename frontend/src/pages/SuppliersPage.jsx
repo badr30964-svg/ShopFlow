@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import ActiveBadge from '../components/ActiveBadge'
 import DataTable from '../components/DataTable'
 import ErrorBanner from '../components/ErrorBanner'
 import Field from '../components/Field'
@@ -48,9 +49,7 @@ export default function SuppliersPage() {
       key: 'active',
       header: 'Status',
       render: (row) => (
-        <span className={`badge badge-${row.active ? 'positive' : 'negative'}`}>
-          {row.active ? 'Active' : 'Inactive'}
-        </span>
+        <ActiveBadge active={row.active} />
       ),
     },
     {
@@ -71,6 +70,7 @@ export default function SuppliersPage() {
         description="Suppliers you buy stock from."
         actions={
           <input
+            className="filter-input"
             placeholder="Search suppliers"
             value={search}
             onChange={(event) => setSearch(event.target.value)}

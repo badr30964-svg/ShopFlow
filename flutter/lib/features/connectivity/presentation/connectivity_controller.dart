@@ -13,6 +13,7 @@ class ConnectivityController extends ChangeNotifier {
     required OfflineQueue queue,
   }) : _client = client,
        _queue = queue {
+    _client.onConnectionLost = markOffline;
     check();
     _timer = Timer.periodic(const Duration(seconds: 30), (_) => check());
   }

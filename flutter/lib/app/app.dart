@@ -39,6 +39,7 @@ class _ShopFlowAppState extends State<ShopFlowApp> {
       client: _apiClient,
       queue: _dependencies.offlineQueue,
     );
+    _apiClient.onConnectionLost = _connectivity.markOffline;
     _authController.restore();
   }
 

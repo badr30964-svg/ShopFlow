@@ -23,6 +23,7 @@ class ApiClient {
 
   String? accessToken;
   void Function()? onUnauthorized;
+  void Function()? onConnectionLost;
 
   Future<dynamic> get(String path, {Map<String, dynamic>? query}) {
     return _send('GET', path, query: query);
@@ -81,6 +82,7 @@ class ApiClient {
   ApiException _mapError(DioException error) {
     final response = error.response;
     if (response == null) {
+      onConnectionLost?.call();
       return ApiException(
         'Could not reach the server. Check the connection and the API address.',
       );

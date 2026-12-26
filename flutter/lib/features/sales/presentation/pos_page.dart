@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../../app/router/app_routes.dart';
 import '../../../core/network/api_exception.dart';
@@ -228,6 +229,9 @@ class _PosPageState extends State<PosPage> {
 
   @override
   Widget build(BuildContext context) {
+    final online = context.watch<ConnectivityController>().online;
+    final queuedOffline = _error != null && _error!.startsWith('No connection');
+    final banner = queuedOffline && online ? null : _error;
     return PageScaffold(
       route: AppRoutes.pos,
       title: 'Point of sale',
@@ -254,10 +258,8 @@ class _PosPageState extends State<PosPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          if (_error != null &&
-              !(widget.connectivity.online &&
-                  _error!.startsWith('No connection'))) ...<Widget>[
-            ErrorBanner(message: _error!),
+          if (banner != null) ...<Widget>[
+            ErrorBanner(message: banner),
             const SizedBox(height: 16),
           ],
           LayoutBuilder(

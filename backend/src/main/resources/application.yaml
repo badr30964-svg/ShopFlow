@@ -1,20 +1,25 @@
 server:
   port: 8090
+
 spring:
   flyway:
     enabled: true
     baseline-on-migrate: true
     baseline-version: 1
     locations: classpath:db/migration
+
   liquibase:
     enabled: false
+
   application:
     name: shopflow
+
   datasource:
     url: jdbc:postgresql://localhost:5432/shop_flow_db
     username: postgres
     password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
+
   jpa:
     hibernate:
       ddl-auto: validate
@@ -22,3 +27,19 @@ spring:
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+app:
+  security:
+    jwt:
+      secret: ${JWT_SECRET}
+      access-token-expiration: 900000
+      issuer: shopflow

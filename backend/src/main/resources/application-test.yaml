@@ -1,3 +1,9 @@
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/shop_flow_db_test
+    url: jdbc:postgresql://localhost:5432/shop_flow_migration_test
+
+management:
+  endpoint:
+    health:
+      show-details: always
+      show-components: always

@@ -196,6 +196,27 @@ public class SaleController {
         return ResponseEntity.ok(response);
     }
 
+    @PatchMapping("/{id}/customer")
+    public ResponseEntity<ApiResponse<SaleResponse>> attachCustomer(
+            @PathVariable Long id,
+            @RequestParam(required = false) Long customerId,
+            @AuthenticationPrincipal Jwt jwt,
+            HttpServletRequest httpRequest
+    ) {
+        ApiResponse<SaleResponse> response = new ApiResponse<>(
+                true,
+                "Sale customer updated successfully",
+                saleService.attachCustomer(
+                        id,
+                        customerId,
+                        currentUserService.require(jwt)
+                ),
+                Instant.now(),
+                httpRequest.getRequestURI()
+        );
+        return ResponseEntity.ok(response);
+    }
+
     @PostMapping("/{id}/confirm")
     public ResponseEntity<ApiResponse<SaleResponse>> confirmSale(
             @PathVariable Long id,

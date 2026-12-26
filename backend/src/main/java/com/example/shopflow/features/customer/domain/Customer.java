@@ -31,6 +31,9 @@ public class Customer {
     @Column(name = "email", length = 255)
     private String email;
 
+    @Column(name = "is_active", nullable = false)
+    private Boolean active = true;
+
     @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
     private Instant createdAt;
 
@@ -44,5 +47,13 @@ public class Customer {
         this.fullName = fullName;
         this.phone = phone;
         this.email = email;
+    }
+
+    public void activate() {
+        this.active = true;
+    }
+
+    public void deactivate() {
+        this.active = false;
     }
 }

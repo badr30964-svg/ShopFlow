@@ -1,21 +1,38 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
 
+String newClientTransactionId() {
+  final random = Random.secure();
+  final bytes = List<int>.generate(16, (_) => random.nextInt(256));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  final hex = bytes
+      .map((int value) => value.toRadixString(16).padLeft(2, '0'))
+      .join();
+  return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-'
+      '${hex.substring(12, 16)}-${hex.substring(16, 20)}-${hex.substring(20)}';
+}
+
 class QueuedSale {
-  const QueuedSale({
+  QueuedSale({
+    String? clientTransactionId,
     required this.warehouseId,
     required this.customerId,
     required this.items,
-  });
+    required this.total,
+  }) : clientTransactionId = clientTransactionId ?? newClientTransactionId();
 
   factory QueuedSale.fromJson(Map<String, dynamic> json) {
     return QueuedSale(
+      clientTransactionId: json['clientTransactionId'] as String?,
       warehouseId: json['warehouseId'] as int? ?? 0,
       customerId: json['customerId'] as int?,
+      total: (json['total'] as num?)?.toDouble() ?? 0,
       items: (json['items'] as List<dynamic>? ?? <dynamic>[])
           .whereType<Map<String, dynamic>>()
           .map(
@@ -28,12 +45,15 @@ class QueuedSale {
     );
   }
 
+  final String clientTransactionId;
   final int warehouseId;
   final int? customerId;
+  final double total;
   final List<Map<String, dynamic>> items;
 
   Map<String, dynamic> toJson() {
     return <String, dynamic>{
+      'clientTransactionId': clientTransactionId,
       'warehouseId': warehouseId,
       'customerId': customerId,
       'items': items,

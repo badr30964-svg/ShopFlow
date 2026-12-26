@@ -27,6 +27,7 @@ class PosPage extends StatefulWidget {
     required this.customerService,
     required this.saleService,
     required this.offlineQueue,
+    required this.onQueued,
   });
 
   final ProductService productService;
@@ -34,6 +35,7 @@ class PosPage extends StatefulWidget {
   final CustomerService customerService;
   final SaleService saleService;
   final OfflineQueue offlineQueue;
+  final Future<void> Function() onQueued;
 
   @override
   State<PosPage> createState() => _PosPageState();
@@ -147,11 +149,13 @@ class _PosPageState extends State<PosPage> {
         _busy = false;
       });
     } on ApiException catch (error) {
-      if (error.statusCode == null) {
+      final offline = error.statusCode == null;
+      if (offline) {
         await widget.offlineQueue.enqueue(
           QueuedSale(
             warehouseId: warehouseId,
             customerId: _customerId,
+            total: _total,
             items: _cart
                 .map(
                   (CartLine line) => <String, dynamic>{
@@ -162,12 +166,16 @@ class _PosPageState extends State<PosPage> {
                 .toList(),
           ),
         );
+        await widget.onQueued();
       }
       if (!mounted) {
         return;
       }
       setState(() {
-        _error = error.statusCode == null
+        if (offline) {
+          _cart.clear();
+        }
+        _error = offline
             ? 'No connection. The sale is saved and will sync when the server is reachable.'
             : error.message;
         _busy = false;

@@ -70,6 +70,7 @@ class _ShopFlowAppState extends State<ShopFlowApp> {
             onGenerateRoute: AppRouter(
               authController: auth,
               dependencies: _dependencies,
+              connectivity: _connectivity,
             ).onGenerateRoute,
           );
         },

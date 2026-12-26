@@ -50,7 +50,7 @@ class ConnectivityController extends ChangeNotifier {
     _online = reachable;
     _pending = await _queue.count();
     notifyListeners();
-    if (reachable && !wasOnline) {
+    if (reachable && (!wasOnline || _pending > 0)) {
       await sync();
     }
   }

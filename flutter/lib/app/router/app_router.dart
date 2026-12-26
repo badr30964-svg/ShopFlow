@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../features/auth/presentation/auth_controller.dart';
 import '../../features/auth/presentation/login_page.dart';
+import '../../features/connectivity/presentation/connectivity_controller.dart';
 import '../../features/customers/presentation/customers_page.dart';
 import '../../features/dashboard/presentation/dashboard_page.dart';
 import '../../features/inventory/presentation/inventory_page.dart';
@@ -18,10 +19,15 @@ import '../dependencies.dart';
 import 'app_routes.dart';
 
 class AppRouter {
-  AppRouter({required this.authController, required this.dependencies});
+  AppRouter({
+    required this.authController,
+    required this.dependencies,
+    required this.connectivity,
+  });
 
   final AuthController authController;
   final Dependencies dependencies;
+  final ConnectivityController connectivity;
 
   Route<dynamic>? onGenerateRoute(RouteSettings settings) {
     final routeName = settings.name ?? AppRoutes.dashboard;
@@ -97,6 +103,7 @@ class AppRouter {
     customerService: dependencies.customers,
     saleService: dependencies.sales,
     offlineQueue: dependencies.offlineQueue,
+    onQueued: connectivity.refreshPending,
   );
 
   Route<dynamic> _page(Widget child, String name) {

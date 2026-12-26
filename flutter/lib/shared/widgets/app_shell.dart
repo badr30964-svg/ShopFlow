@@ -94,13 +94,17 @@ class AppShell extends StatelessWidget {
     ),
   ];
 
+  static List<AppDestination> visibleDestinations({required bool isManager}) {
+    return destinations
+        .where((AppDestination item) => !item.manager || isManager)
+        .toList();
+  }
+
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthController>();
     final connectivity = context.watch<ConnectivityController>();
-    final items = destinations
-        .where((AppDestination item) => !item.manager || auth.isManager)
-        .toList();
+    final items = visibleDestinations(isManager: auth.isManager);
 
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {

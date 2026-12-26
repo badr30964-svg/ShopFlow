@@ -82,4 +82,19 @@ public class InventoryMovement {
         this.quantity = quantity;
         this.reason = reason;
     }
+
+    public InventoryMovement(
+            Product product,
+            Warehouse warehouse,
+            AppUser user,
+            MovementType movementType,
+            BigDecimal quantity,
+            String reason,
+            Long saleId,
+            Long purchaseId
+    ) {
+        this(product, warehouse, user, null, movementType, quantity, reason);
+        this.saleId = saleId;
+        this.purchaseId = purchaseId;
+    }
 }

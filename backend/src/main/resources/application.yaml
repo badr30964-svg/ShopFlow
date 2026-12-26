@@ -38,6 +38,8 @@ management:
       show-details: never
 
 app:
+  store:
+    name: ShopFlow
   security:
     jwt:
       secret: ${JWT_SECRET}

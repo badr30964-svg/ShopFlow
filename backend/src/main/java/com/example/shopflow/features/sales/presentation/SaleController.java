@@ -1,6 +1,9 @@
 package com.example.shopflow.features.sales.presentation;
 
 import com.example.shopflow.features.sales.application.SaleService;
+import com.example.shopflow.features.sales.application.SaleSyncService;
+import com.example.shopflow.features.sales.presentation.dto.SyncSaleResult;
+import com.example.shopflow.features.sales.presentation.dto.SyncSalesRequest;
 import com.example.shopflow.features.sales.domain.SaleStatus;
 import com.example.shopflow.features.sales.presentation.dto.CreateSaleRequest;
 import com.example.shopflow.features.sales.presentation.dto.ReceiptResponse;
@@ -35,6 +38,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.Instant;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/sales")
@@ -42,13 +46,16 @@ import java.time.Instant;
 public class SaleController {
 
     private final SaleService saleService;
+    private final SaleSyncService saleSyncService;
     private final CurrentUserService currentUserService;
 
     public SaleController(
             SaleService saleService,
+            SaleSyncService saleSyncService,
             CurrentUserService currentUserService
     ) {
         this.saleService = saleService;
+        this.saleSyncService = saleSyncService;
         this.currentUserService = currentUserService;
     }
 
@@ -258,6 +265,22 @@ public class SaleController {
                 true,
                 "Receipt retrieved successfully",
                 saleService.getReceipt(id),
+                Instant.now(),
+                httpRequest.getRequestURI()
+        );
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/sync")
+    public ResponseEntity<ApiResponse<List<SyncSaleResult>>> syncOfflineSales(
+            @Valid @RequestBody SyncSalesRequest request,
+            @AuthenticationPrincipal Jwt jwt,
+            HttpServletRequest httpRequest
+    ) {
+        ApiResponse<List<SyncSaleResult>> response = new ApiResponse<>(
+                true,
+                "Offline sales processed",
+                saleSyncService.sync(request, currentUserService.require(jwt)),
                 Instant.now(),
                 httpRequest.getRequestURI()
         );

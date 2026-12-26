@@ -1,21 +1,44 @@
 import 'package:flutter/material.dart';
 
+import '../../core/network/api_client.dart';
+import '../../features/auth/presentation/auth_controller.dart';
+import '../../features/auth/presentation/login_page.dart';
+import '../../features/dashboard/data/dashboard_service.dart';
+import '../../features/dashboard/presentation/dashboard_page.dart';
+import 'app_routes.dart';
+
 class AppRouter {
-  static const String home = '/';
+  AppRouter({required this.authController, required this.apiClient});
 
-  static Route<dynamic> generateRoute(RouteSettings settings) {
-    switch (settings.name) {
-      case home:
-        return MaterialPageRoute<void>(
-          builder: (_) =>
-              const Scaffold(body: Center(child: Text('Welcome to ShopFlow'))),
-        );
+  final AuthController authController;
+  final ApiClient apiClient;
 
-      default:
-        return MaterialPageRoute<void>(
-          builder: (_) =>
-              const Scaffold(body: Center(child: Text('Page Not Found'))),
-        );
+  Route<dynamic>? onGenerateRoute(RouteSettings settings) {
+    final routeName = settings.name ?? AppRoutes.dashboard;
+
+    if (!authController.isAuthenticated) {
+      return _page(const LoginPage(), AppRoutes.login);
     }
+
+    if (routeName == AppRoutes.login) {
+      return _page(
+        DashboardPage(service: _dashboardService),
+        AppRoutes.dashboard,
+      );
+    }
+
+    return _page(
+      DashboardPage(service: _dashboardService),
+      AppRoutes.dashboard,
+    );
+  }
+
+  DashboardService get _dashboardService => DashboardService(apiClient);
+
+  Route<dynamic> _page(Widget child, String name) {
+    return MaterialPageRoute<void>(
+      settings: RouteSettings(name: name),
+      builder: (_) => child,
+    );
   }
 }

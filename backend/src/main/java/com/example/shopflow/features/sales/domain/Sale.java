@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -72,6 +73,12 @@ public class Sale {
     @Column(name = "discount_amount", nullable = false, precision = 14, scale = 2)
     private BigDecimal discountAmount;
 
+    @Column(name = "tax_rate", nullable = false, precision = 5, scale = 2)
+    private BigDecimal taxRate;
+
+    @Column(name = "tax_amount", nullable = false, precision = 14, scale = 2)
+    private BigDecimal taxAmount;
+
     @Column(name = "total_amount", nullable = false, precision = 14, scale = 2)
     private BigDecimal totalAmount;
 
@@ -90,7 +97,8 @@ public class Sale {
             Warehouse warehouse,
             Customer customer,
             SaleSource source,
-            UUID clientTransactionId
+            UUID clientTransactionId,
+            BigDecimal taxRate
     ) {
         this.invoiceNumber = invoiceNumber;
         this.user = user;
@@ -102,6 +110,8 @@ public class Sale {
         this.syncStatus = SyncStatus.SYNCED;
         this.subtotal = BigDecimal.ZERO.setScale(2);
         this.discountAmount = BigDecimal.ZERO.setScale(2);
+        this.taxRate = taxRate == null ? BigDecimal.ZERO.setScale(2) : taxRate.setScale(2);
+        this.taxAmount = BigDecimal.ZERO.setScale(2);
         this.totalAmount = BigDecimal.ZERO.setScale(2);
     }
 
@@ -141,6 +151,19 @@ public class Sale {
         if (this.discountAmount.compareTo(this.subtotal) > 0) {
             this.discountAmount = this.subtotal;
         }
-        this.totalAmount = this.subtotal.subtract(this.discountAmount).setScale(2);
+        BigDecimal taxableAmount = this.subtotal.subtract(this.discountAmount);
+        this.taxAmount = taxableAmount
+                .multiply(this.taxRate)
+                .divide(new BigDecimal("100"), 2, RoundingMode.HALF_UP);
+        this.totalAmount = taxableAmount.add(this.taxAmount).setScale(2);
+    }
+
+    public BigDecimal getGrossProfit() {
+        BigDecimal margin = items.stream()
+                .map(item -> item.getUnitPrice()
+                        .subtract(item.getUnitCostAtSale())
+                        .multiply(item.getQuantity()))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        return margin.subtract(this.discountAmount).setScale(2, RoundingMode.HALF_UP);
     }
 }

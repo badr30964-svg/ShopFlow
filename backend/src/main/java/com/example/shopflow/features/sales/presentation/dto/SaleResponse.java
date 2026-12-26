@@ -23,7 +23,10 @@ public record SaleResponse(
         String cashierName,
         BigDecimal subtotal,
         BigDecimal discountAmount,
+        BigDecimal taxRate,
+        BigDecimal taxAmount,
         BigDecimal totalAmount,
+        BigDecimal grossProfit,
         Instant createdAt,
         Instant completedAt,
         List<SaleItemResponse> items
@@ -44,7 +47,10 @@ public record SaleResponse(
                 sale.getUser().getFullName(),
                 sale.getSubtotal(),
                 sale.getDiscountAmount(),
+                sale.getTaxRate(),
+                sale.getTaxAmount(),
                 sale.getTotalAmount(),
+                sale.getGrossProfit(),
                 sale.getCreatedAt(),
                 sale.getCompletedAt(),
                 sale.getItems().stream().map(SaleItemResponse::from).toList()

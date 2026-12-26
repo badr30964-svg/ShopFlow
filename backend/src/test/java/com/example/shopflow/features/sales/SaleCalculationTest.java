@@ -46,7 +46,8 @@ class SaleCalculationTest {
                 new Warehouse("Main", null),
                 null,
                 SaleSource.ONLINE,
-                null
+                null,
+                new BigDecimal("10.00")
         );
     }
 
@@ -63,7 +64,8 @@ class SaleCalculationTest {
         sale.addItem(new SaleItem(sale, mouse, new BigDecimal("2.000")));
 
         assertEquals(0, new BigDecimal("1551.00").compareTo(sale.getSubtotal()));
-        assertEquals(0, new BigDecimal("1551.00").compareTo(sale.getTotalAmount()));
+        assertEquals(0, new BigDecimal("155.10").compareTo(sale.getTaxAmount()));
+        assertEquals(0, new BigDecimal("1706.10").compareTo(sale.getTotalAmount()));
     }
 
     @Test
@@ -71,7 +73,7 @@ class SaleCalculationTest {
         sale.addItem(new SaleItem(sale, laptop, new BigDecimal("1.000")));
         sale.applyDiscount(new BigDecimal("500.00"));
 
-        assertEquals(0, new BigDecimal("1000.00").compareTo(sale.getTotalAmount()));
+        assertEquals(0, new BigDecimal("1100.00").compareTo(sale.getTotalAmount()));
     }
 
     @Test
@@ -81,6 +83,7 @@ class SaleCalculationTest {
 
         assertEquals(0, new BigDecimal("0.00").compareTo(sale.getTotalAmount()));
         assertEquals(0, new BigDecimal("25.50").compareTo(sale.getDiscountAmount()));
+        assertEquals(0, new BigDecimal("0.00").compareTo(sale.getTaxAmount()));
     }
 
     @Test
@@ -92,5 +95,22 @@ class SaleCalculationTest {
         sale.removeItem(laptopItem);
 
         assertEquals(0, new BigDecimal("25.50").compareTo(sale.getSubtotal()));
+    }
+
+    @Test
+    void shouldCalculateTaxOnDiscountedSubtotal() {
+        sale.addItem(new SaleItem(sale, laptop, new BigDecimal("2.000")));
+        sale.applyDiscount(new BigDecimal("300.00"));
+
+        assertEquals(0, new BigDecimal("3000.00").compareTo(sale.getSubtotal()));
+        assertEquals(0, new BigDecimal("270.00").compareTo(sale.getTaxAmount()));
+        assertEquals(0, new BigDecimal("2970.00").compareTo(sale.getTotalAmount()));
+    }
+
+    @Test
+    void shouldCalculateGrossProfitFromCostAtSale() {
+        sale.addItem(new SaleItem(sale, laptop, new BigDecimal("1.000")));
+
+        assertEquals(0, new BigDecimal("300.00").compareTo(sale.getGrossProfit()));
     }
 }

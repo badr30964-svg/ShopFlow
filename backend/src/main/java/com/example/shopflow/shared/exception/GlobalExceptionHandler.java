@@ -244,6 +244,22 @@ public class GlobalExceptionHandler {
                 .body(response);
     }
 
+    @ExceptionHandler(ForbiddenOperationException.class)
+    public ResponseEntity<ApiErrorResponse> handleForbiddenOperation
+            (ForbiddenOperationException exception,
+             HttpServletRequest request){
+        ApiErrorResponse response= new ApiErrorResponse(
+                false,
+                exception.getMessage(),
+                HttpStatus.FORBIDDEN.value(),
+                List.of(),
+                Instant.now(),
+                request.getRequestURI()
+        );
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(response);
+    }
+
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ApiErrorResponse> handleAccessDenied
             (AccessDeniedException exception,

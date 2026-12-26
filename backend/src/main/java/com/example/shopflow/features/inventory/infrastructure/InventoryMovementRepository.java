@@ -32,4 +32,6 @@ public interface InventoryMovementRepository
             @Param("to") Instant to,
             Pageable pageable
     );
+
+    java.util.List<InventoryMovement> findByPurchaseIdOrderByCreatedAtDesc(Long purchaseId);
 }

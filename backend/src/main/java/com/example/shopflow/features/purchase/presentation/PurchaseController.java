@@ -7,6 +7,9 @@ import com.example.shopflow.features.purchase.presentation.dto.CreatePurchaseReq
 import com.example.shopflow.features.purchase.presentation.dto.GoodsReceiptRequest;
 import com.example.shopflow.features.purchase.presentation.dto.PurchaseResponse;
 import com.example.shopflow.features.purchase.presentation.dto.PurchaseSummaryResponse;
+import com.example.shopflow.features.returns.application.ReturnService;
+import com.example.shopflow.features.returns.presentation.dto.CreatePurchaseReturnRequest;
+import com.example.shopflow.features.returns.presentation.dto.PurchaseReturnResponse;
 import com.example.shopflow.shared.response.ApiResponse;
 import com.example.shopflow.shared.response.PageResponse;
 import com.example.shopflow.shared.security.CurrentUserService;
@@ -38,13 +41,16 @@ import java.util.List;
 public class PurchaseController {
 
     private final PurchaseService purchaseService;
+    private final ReturnService returnService;
     private final CurrentUserService currentUserService;
 
     public PurchaseController(
             PurchaseService purchaseService,
+            ReturnService returnService,
             CurrentUserService currentUserService
     ) {
         this.purchaseService = purchaseService;
+        this.returnService = returnService;
         this.currentUserService = currentUserService;
     }
 
@@ -170,5 +176,26 @@ public class PurchaseController {
                 httpRequest.getRequestURI()
         );
         return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/{id}/returns")
+    public ResponseEntity<ApiResponse<PurchaseReturnResponse>> createPurchaseReturn(
+            @PathVariable Long id,
+            @Valid @RequestBody CreatePurchaseReturnRequest request,
+            @AuthenticationPrincipal Jwt jwt,
+            HttpServletRequest httpRequest
+    ) {
+        ApiResponse<PurchaseReturnResponse> response = new ApiResponse<>(
+                true,
+                "Purchase return recorded successfully",
+                PurchaseReturnResponse.from(returnService.createPurchaseReturn(
+                        id,
+                        request,
+                        currentUserService.require(jwt)
+                )),
+                Instant.now(),
+                httpRequest.getRequestURI()
+        );
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 }

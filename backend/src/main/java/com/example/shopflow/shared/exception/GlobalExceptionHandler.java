@@ -3,12 +3,13 @@ package com.example.shopflow.shared.exception;
 import com.example.shopflow.features.authentication.application.InvalidRefreshTokenException;
 import com.example.shopflow.shared.response.ApiErrorResponse;
 import com.example.shopflow.shared.response.ApiFieldError;
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
@@ -225,6 +226,38 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(response);
 
+    }
+
+    @ExceptionHandler(UnauthorizedAccessException.class)
+    public ResponseEntity<ApiErrorResponse> handleUnauthorizedAccess
+            (UnauthorizedAccessException exception,
+             HttpServletRequest request){
+        ApiErrorResponse response= new ApiErrorResponse(
+                false,
+                exception.getMessage(),
+                HttpStatus.UNAUTHORIZED.value(),
+                List.of(),
+                Instant.now(),
+                request.getRequestURI()
+        );
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(response);
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ApiErrorResponse> handleAccessDenied
+            (AccessDeniedException exception,
+             HttpServletRequest request){
+        ApiErrorResponse response= new ApiErrorResponse(
+                false,
+                "Access denied",
+                HttpStatus.FORBIDDEN.value(),
+                List.of(),
+                Instant.now(),
+                request.getRequestURI()
+        );
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(response);
     }
 
     @ExceptionHandler(InvalidRefreshTokenException.class)

@@ -28,6 +28,21 @@ Set `JWT_SECRET` and `DB_PASSWORD` before running anything outside a laptop.
 
 ## Windows installer
 
+The installer is self-contained: it ships the Flutter desktop client, the backend jar, a Java 21 runtime and an embedded PostgreSQL, so a clean Windows machine needs nothing installed first. Inno Setup wraps all of it.
+
+What it installs:
+
+- the client in `Program Files\ShopFlow`, launched from the Start menu;
+- the backend under `{app}\app` with its own Java runtime in `{app}\jre`;
+- the `ShopFlowBackend` Windows service, installed and started by the installer and stopped and removed by the uninstaller;
+- the database files under `%LOCALAPPDATA%\ShopFlow\data`, created on first start and left in place on uninstall so a reinstall keeps the shop's data.
+
+The backend runs with the `desktop` profile: it starts an embedded PostgreSQL on port 55432, migrates it with the same Flyway migrations as production, and seeds a manager and a cashier account plus a starter catalogue on the first run. The desktop accounts are `manager@shopflow.local` and `cashier@shopflow.local`, both with the password `ShopFlow123!`; change them from the Users screen after the first sign-in. The client talks to `http://localhost:8090`.
+
+### Switching to PostgreSQL
+
+The embedded database is a single-machine convenience. A real deployment uses the `desktop` profile only for the desktop build; without that profile the backend reads `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` and `JWT_SECRET` and runs against PostgreSQL exactly as docker-compose starts it. Point the client at that server with `--dart-define=API_BASE_URL=https://your-host` at build time, or leave the desktop install alone and use the React frontend instead.
+
 The installer is built from the Flutter Windows release with Inno Setup.
 
 ```powershell

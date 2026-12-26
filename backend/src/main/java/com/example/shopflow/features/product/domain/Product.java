@@ -94,6 +94,10 @@ public class Product {
         this.minStockLevel = minStockLevel;
     }
 
+    public void updateCostPrice(BigDecimal costPrice) {
+        this.costPrice = costPrice;
+    }
+
     public void activate() {
         this.active = true;
     }

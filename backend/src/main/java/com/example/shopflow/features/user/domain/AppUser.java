@@ -43,4 +43,21 @@ public class AppUser {
         this.role = role;
         this.active = true;
     }
+
+    public void updateProfile(String fullName, Role role) {
+        this.fullName = fullName;
+        this.role = role;
+    }
+
+    public void changePassword(String passwordHash) {
+        this.passwordHash = passwordHash;
+    }
+
+    public void activate() {
+        this.active = true;
+    }
+
+    public void deactivate() {
+        this.active = false;
+    }
 }

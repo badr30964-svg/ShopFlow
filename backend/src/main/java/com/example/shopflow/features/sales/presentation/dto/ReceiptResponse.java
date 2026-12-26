@@ -15,6 +15,7 @@ public record ReceiptResponse(
         List<ReceiptLine> lines,
         BigDecimal subtotal,
         BigDecimal discountAmount,
+        BigDecimal taxAmount,
         BigDecimal totalAmount
 ) {
 

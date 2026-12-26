@@ -58,6 +58,7 @@ public class SaleService {
     private final InventoryMovementRepository movementRepository;
     private final EntityManager entityManager;
     private final String storeName;
+    private final BigDecimal taxRate;
 
     public SaleService(
             SaleRepository saleRepository,
@@ -67,7 +68,8 @@ public class SaleService {
             InventoryBalanceRepository balanceRepository,
             InventoryMovementRepository movementRepository,
             EntityManager entityManager,
-            @Value("${app.store.name:ShopFlow}") String storeName
+            @Value("${app.store.name:ShopFlow}") String storeName,
+            @Value("${app.tax.default-rate:0}") BigDecimal taxRate
     ) {
         this.saleRepository = saleRepository;
         this.productRepository = productRepository;
@@ -77,6 +79,7 @@ public class SaleService {
         this.movementRepository = movementRepository;
         this.entityManager = entityManager;
         this.storeName = storeName;
+        this.taxRate = taxRate;
     }
 
     @Transactional
@@ -101,7 +104,8 @@ public class SaleService {
                 warehouse,
                 customer,
                 source,
-                request.clientTransactionId()
+                request.clientTransactionId(),
+                taxRate
         );
         if (request.items() != null) {
             for (SaleItemRequest item : request.items()) {
@@ -288,6 +292,7 @@ public class SaleService {
                 lines,
                 sale.getSubtotal(),
                 sale.getDiscountAmount(),
+                sale.getTaxAmount(),
                 sale.getTotalAmount()
         );
     }

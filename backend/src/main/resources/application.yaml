@@ -40,6 +40,8 @@ management:
 app:
   store:
     name: ShopFlow
+  tax:
+    default-rate: 0
   security:
     jwt:
       secret: ${JWT_SECRET}

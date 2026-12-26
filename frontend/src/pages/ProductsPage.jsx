@@ -4,7 +4,7 @@ import ErrorBanner from '../components/ErrorBanner'
 import Field from '../components/Field'
 import Money from '../components/Money'
 import PageHeader from '../components/PageHeader'
-import StatusBadge from '../components/StatusBadge'
+import ActiveBadge from '../components/ActiveBadge'
 import { useAuth } from '../auth/useAuth'
 import { useApiData } from '../hooks/useApiData'
 import { catalogApi } from '../services/shopService'
@@ -109,7 +109,7 @@ export default function ProductsPage() {
     {
       key: 'active',
       header: 'Status',
-      render: (row) => <StatusBadge status={row.active ? 'COMPLETED' : 'CANCELLED'} />,
+      render: (row) => <ActiveBadge active={row.active} />,
     },
   ]
 
@@ -137,6 +137,7 @@ export default function ProductsPage() {
         description="Catalogue, prices and minimum stock levels."
         actions={
           <input
+            className="filter-input"
             placeholder="Search by name or SKU"
             value={search}
             onChange={(event) => setSearch(event.target.value)}

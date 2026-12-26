@@ -47,7 +47,10 @@ export async function request(path, options = {}) {
       body: body === undefined ? undefined : JSON.stringify(body),
     })
   } catch {
-    throw new ApiError('Network unavailable. Check the connection.', 0)
+    throw new ApiError(
+      'Could not reach the server. Check the connection and the API address.',
+      0,
+    )
   }
 
   if (response.status === 401 && auth && unauthorizedHandler) {

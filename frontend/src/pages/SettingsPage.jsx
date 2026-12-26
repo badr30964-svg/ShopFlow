@@ -66,7 +66,8 @@ export default function SettingsPage() {
         <h2>Audit log</h2>
         <div className="form-row" style={{ marginBottom: 12 }}>
           <input
-            placeholder="Filter by action, for example SETTING_UPDATED"
+            className="filter-input"
+            placeholder="Filter by action"
             value={auditFilter}
             onChange={(event) => setAuditFilter(event.target.value)}
           />

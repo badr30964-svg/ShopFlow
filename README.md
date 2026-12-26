@@ -91,3 +91,21 @@ Features and components are being implemented incrementally according to the pro
 ## License
 
 No license has been specified yet.
+## Configuration
+
+The backend reads its database connection and signing secret from the environment:
+
+| Variable | Purpose |
+| --- | --- |
+| `DB_URL` | JDBC URL, defaults to `jdbc:postgresql://localhost:5432/shop_flow_db` |
+| `DB_USERNAME` | database user, defaults to `postgres` |
+| `DB_PASSWORD` | database password, required |
+| `JWT_SECRET` | base64 signing secret for access tokens, required |
+
+Generate a signing secret with a cryptographically secure source rather than typing one:
+
+```bash
+openssl rand -base64 48
+```
+
+Keep that value out of the repository and out of any committed configuration file. Set it once per environment, and rotate it by issuing a new value and restarting the backend, which invalidates every existing access token.

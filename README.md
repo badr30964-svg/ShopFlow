@@ -91,6 +91,14 @@ Features and components are being implemented incrementally according to the pro
 ## License
 
 No license has been specified yet.
+## Screenshots
+
+| | |
+| --- | --- |
+| ![Sign in](docs/screenshots/01-login.png) | ![Dashboard](docs/screenshots/02-dashboard.png) |
+| ![Point of sale](docs/screenshots/03-point-of-sale.png) | ![Receipt](docs/screenshots/04-receipt.png) |
+| ![Reports](docs/screenshots/05-reports.png) | ![Products](docs/screenshots/06-products.png) |
+
 ## Desktop install
 
 The Windows installer is self-contained: it ships the Flutter client, the backend, a Java runtime and an embedded PostgreSQL, so a clean machine needs nothing installed first. It creates and starts a `ShopFlowBackend` service and keeps the database in `%LOCALAPPDATA%\ShopFlow\data`. Both the API and the database listen on `127.0.0.1` only.

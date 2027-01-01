@@ -1,36 +1,19 @@
---
--- PostgreSQL database dump
---
+-- ShopFlow database schema
+-- Generated from the Flyway migrations in backend/src/main/resources/db/migration.
+-- Apply in order to an empty PostgreSQL database.
 
-\restrict CFNaQS2fXahZHeLCgIknNwycOcT3sf8kZUjrMLlfzn02BAPPL7tFHQqFzC6A4cA
 
--- Dumped from database version 18.6
--- Dumped by pg_dump version 18.6
-
-SET statement_timeout = 0;
-SET lock_timeout = 0;
-SET idle_in_transaction_session_timeout = 0;
-SET transaction_timeout = 0;
-SET client_encoding = 'UTF8';
-SET standard_conforming_strings = on;
-SELECT pg_catalog.set_config('search_path', '', false);
-SET check_function_bodies = false;
-SET xmloption = content;
-SET client_min_messages = warning;
-SET row_security = off;
-
---
--- Name: apply_inventory_movement(); Type: FUNCTION; Schema: public; Owner: -
---
+-- V1__initial_schema.sql
+-- ShopFlow initial database schema
 
 CREATE FUNCTION public.apply_inventory_movement() RETURNS trigger
     LANGUAGE plpgsql
-    AS $$ declare 
+    AS $$ declare
 	current_qty numeric(12,3);
 	new_qty numeric(12,3);
 	approver_role varchar(20);
 	delta numeric(12,3);
-	
+
 begin
 
 PERFORM 1
@@ -39,22 +22,22 @@ where id = NEW.user_id and is_active = true;
 if not found then RAISE EXCEPTION 'Movement user is missing or inactive';
 END IF;
 
-IF NEW.movement_type IS null 
-or new.movement_type not in ('IN','OUT') THEN 
+IF NEW.movement_type IS null
+or new.movement_type not in ('IN','OUT') THEN
 RAISE EXCEPTION 'INVALID INVENTORY MOVE MENT TYPE ';
 END IF;
 
-IF NEW.quantity is null or NEW.quantity <= 0 then 
+IF NEW.quantity is null or NEW.quantity <= 0 then
 raise exception 'MOVEMENT QUANTITY MUST BE GREATER THAN ZERO';
 END IF ;
 
 
 INSERT INTO inventory_balances(
 	product_id, warehouse_id, quantity
-) 
+)
 VALUES(
 	NEW.product_id, NEW.warehouse_id, 0
-) 
+)
 ON CONFLICT (product_id, warehouse_id) DO NOTHING;
 
 select quantity into current_qty
@@ -63,43 +46,34 @@ where product_id = NEW.product_id
 AND warehouse_id =new.warehouse_id
 for update ;
 
-if 
+if
  new.movement_type = 'IN' then delta := new.quantity;
 else
  delta:= -new.quantity;
  end if ;
  new_qty := current_qty + delta;
 
- if new_qty < 0 then 
-  if new.approved_by IS null then 
+ if new_qty < 0 then
+  if new.approved_by IS null then
   raise exception 'Insufficient stock: manager approval is required';
   end if ;
 
  select role into approver_role from app_users
  where id = new.approved_by and is_active = true;
 
- if not found or approver_role <> 'MANAGER' THEN RAISE EXCEPTION 
- 'STOCK approval must come from an active manager'; 
+ if not found or approver_role <> 'MANAGER' THEN RAISE EXCEPTION
+ 'STOCK approval must come from an active manager';
  end if;
 end if;
 
 update inventory_balances
 set quantity = new_qty,
 updated_at = now()
-where product_id = new.product_id 
+where product_id = new.product_id
 and warehouse_id = new.warehouse_id;
 return new;
 end;
 $$;
-
-
-SET default_tablespace = '';
-
-SET default_table_access_method = heap;
-
---
--- Name: app_users; Type: TABLE; Schema: public; Owner: -
---
 
 CREATE TABLE public.app_users (
     id bigint NOT NULL,
@@ -112,11 +86,6 @@ CREATE TABLE public.app_users (
     CONSTRAINT app_users_role_check CHECK (((role)::text = ANY ((ARRAY['MANAGER'::character varying, 'CASHIER'::character varying])::text[])))
 );
 
-
---
--- Name: app_users_id_seq; Type: SEQUENCE; Schema: public; Owner: -
---
-
 ALTER TABLE public.app_users ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
     SEQUENCE NAME public.app_users_id_seq
     START WITH 1
@@ -125,11 +94,6 @@ ALTER TABLE public.app_users ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
     NO MAXVALUE
     CACHE 1
 );
-
-
---
--- Name: audit_logs; Type: TABLE; Schema: public; Owner: -
---
 
 CREATE TABLE public.audit_logs (
     id bigint NOT NULL,
@@ -141,11 +105,6 @@ CREATE TABLE public.audit_logs (
     created_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
-
---
--- Name: audit_logs_id_seq; Type: SEQUENCE; Schema: public; Owner: -
---
-
 ALTER TABLE public.audit_logs ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
     SEQUENCE NAME public.audit_logs_id_seq
     START WITH 1
@@ -155,22 +114,12 @@ ALTER TABLE public.audit_logs ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
     CACHE 1
 );
 
-
---
--- Name: categories; Type: TABLE; Schema: public; Owner: -
---
-
 CREATE TABLE public.categories (
     id bigint NOT NULL,
     name character varying(100) NOT NULL,
     description text,
     created_at timestamp with time zone DEFAULT now() NOT NULL
 );
-
-
---
--- Name: categories_id_seq; Type: SEQUENCE; Schema: public; Owner: -
---
 
 ALTER TABLE public.categories ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
     SEQUENCE NAME public.categories_id_seq
@@ -181,11 +130,6 @@ ALTER TABLE public.categories ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
     CACHE 1
 );
 
-
---
--- Name: customers; Type: TABLE; Schema: public; Owner: -
---
-
 CREATE TABLE public.customers (
     id bigint NOT NULL,
     full_name character varying(200) NOT NULL,
@@ -193,11 +137,6 @@ CREATE TABLE public.customers (
     email character varying(255),
     created_at timestamp with time zone DEFAULT now() NOT NULL
 );
-
-
---
--- Name: customers_id_seq; Type: SEQUENCE; Schema: public; Owner: -
---
 
 ALTER TABLE public.customers ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
     SEQUENCE NAME public.customers_id_seq
@@ -208,22 +147,12 @@ ALTER TABLE public.customers ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
     CACHE 1
 );
 
-
---
--- Name: inventory_balances; Type: TABLE; Schema: public; Owner: -
---
-
 CREATE TABLE public.inventory_balances (
     product_id bigint NOT NULL,
     warehouse_id bigint NOT NULL,
     quantity numeric(12,3) DEFAULT 0 NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL
 );
-
-
---
--- Name: inventory_movements; Type: TABLE; Schema: public; Owner: -
---
 
 CREATE TABLE public.inventory_movements (
     id bigint NOT NULL,
@@ -241,11 +170,6 @@ CREATE TABLE public.inventory_movements (
     CONSTRAINT inventory_movements_quantity_check CHECK ((quantity > (0)::numeric))
 );
 
-
---
--- Name: inventory_movements_id_seq; Type: SEQUENCE; Schema: public; Owner: -
---
-
 ALTER TABLE public.inventory_movements ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
     SEQUENCE NAME public.inventory_movements_id_seq
     START WITH 1
@@ -254,11 +178,6 @@ ALTER TABLE public.inventory_movements ALTER COLUMN id ADD GENERATED ALWAYS AS I
     NO MAXVALUE
     CACHE 1
 );
-
-
---
--- Name: payments; Type: TABLE; Schema: public; Owner: -
---
 
 CREATE TABLE public.payments (
     id bigint NOT NULL,
@@ -273,11 +192,6 @@ CREATE TABLE public.payments (
     CONSTRAINT payments_status_check CHECK (((status)::text = ANY ((ARRAY['PENDING'::character varying, 'COMPLETED'::character varying, 'REFUNDED'::character varying])::text[])))
 );
 
-
---
--- Name: payments_id_seq; Type: SEQUENCE; Schema: public; Owner: -
---
-
 ALTER TABLE public.payments ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
     SEQUENCE NAME public.payments_id_seq
     START WITH 1
@@ -286,11 +200,6 @@ ALTER TABLE public.payments ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
     NO MAXVALUE
     CACHE 1
 );
-
-
---
--- Name: products; Type: TABLE; Schema: public; Owner: -
---
 
 CREATE TABLE public.products (
     id bigint NOT NULL,
@@ -309,11 +218,6 @@ CREATE TABLE public.products (
     CONSTRAINT products_selling_price_check CHECK ((selling_price >= (0)::numeric))
 );
 
-
---
--- Name: products_id_seq; Type: SEQUENCE; Schema: public; Owner: -
---
-
 ALTER TABLE public.products ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
     SEQUENCE NAME public.products_id_seq
     START WITH 1
@@ -322,11 +226,6 @@ ALTER TABLE public.products ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
     NO MAXVALUE
     CACHE 1
 );
-
-
---
--- Name: purchase_items; Type: TABLE; Schema: public; Owner: -
---
 
 CREATE TABLE public.purchase_items (
     id bigint NOT NULL,
@@ -344,11 +243,6 @@ CREATE TABLE public.purchase_items (
     CONSTRAINT purchase_items_unit_cost_check CHECK ((unit_cost >= (0)::numeric))
 );
 
-
---
--- Name: purchase_items_id_seq; Type: SEQUENCE; Schema: public; Owner: -
---
-
 ALTER TABLE public.purchase_items ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
     SEQUENCE NAME public.purchase_items_id_seq
     START WITH 1
@@ -357,11 +251,6 @@ ALTER TABLE public.purchase_items ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTI
     NO MAXVALUE
     CACHE 1
 );
-
-
---
--- Name: purchases; Type: TABLE; Schema: public; Owner: -
---
 
 CREATE TABLE public.purchases (
     id bigint NOT NULL,
@@ -386,11 +275,6 @@ CREATE TABLE public.purchases (
     CONSTRAINT purchases_total_amount_check CHECK ((total_amount >= (0)::numeric))
 );
 
-
---
--- Name: purchases_id_seq; Type: SEQUENCE; Schema: public; Owner: -
---
-
 ALTER TABLE public.purchases ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
     SEQUENCE NAME public.purchases_id_seq
     START WITH 1
@@ -399,11 +283,6 @@ ALTER TABLE public.purchases ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
     NO MAXVALUE
     CACHE 1
 );
-
-
---
--- Name: sale_items; Type: TABLE; Schema: public; Owner: -
---
 
 CREATE TABLE public.sale_items (
     id bigint NOT NULL,
@@ -423,11 +302,6 @@ CREATE TABLE public.sale_items (
     CONSTRAINT sale_items_unit_price_check CHECK ((unit_price >= (0)::numeric))
 );
 
-
---
--- Name: sale_items_id_seq; Type: SEQUENCE; Schema: public; Owner: -
---
-
 ALTER TABLE public.sale_items ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
     SEQUENCE NAME public.sale_items_id_seq
     START WITH 1
@@ -436,11 +310,6 @@ ALTER TABLE public.sale_items ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
     NO MAXVALUE
     CACHE 1
 );
-
-
---
--- Name: sales; Type: TABLE; Schema: public; Owner: -
---
 
 CREATE TABLE public.sales (
     id bigint NOT NULL,
@@ -467,11 +336,6 @@ CREATE TABLE public.sales (
     CONSTRAINT sales_total_amount_check CHECK ((total_amount >= (0)::numeric))
 );
 
-
---
--- Name: sales_id_seq; Type: SEQUENCE; Schema: public; Owner: -
---
-
 ALTER TABLE public.sales ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
     SEQUENCE NAME public.sales_id_seq
     START WITH 1
@@ -480,11 +344,6 @@ ALTER TABLE public.sales ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
     NO MAXVALUE
     CACHE 1
 );
-
-
---
--- Name: supplier_payments; Type: TABLE; Schema: public; Owner: -
---
 
 CREATE TABLE public.supplier_payments (
     id bigint NOT NULL,
@@ -501,11 +360,6 @@ CREATE TABLE public.supplier_payments (
     CONSTRAINT supplier_payments_status_check CHECK (((status)::text = ANY ((ARRAY['PENDING'::character varying, 'COMPLETED'::character varying, 'REFUNDED'::character varying])::text[])))
 );
 
-
---
--- Name: supplier_payments_id_seq; Type: SEQUENCE; Schema: public; Owner: -
---
-
 ALTER TABLE public.supplier_payments ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
     SEQUENCE NAME public.supplier_payments_id_seq
     START WITH 1
@@ -514,11 +368,6 @@ ALTER TABLE public.supplier_payments ALTER COLUMN id ADD GENERATED ALWAYS AS IDE
     NO MAXVALUE
     CACHE 1
 );
-
-
---
--- Name: suppliers; Type: TABLE; Schema: public; Owner: -
---
 
 CREATE TABLE public.suppliers (
     id bigint NOT NULL,
@@ -532,11 +381,6 @@ CREATE TABLE public.suppliers (
     updated_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
-
---
--- Name: suppliers_id_seq; Type: SEQUENCE; Schema: public; Owner: -
---
-
 ALTER TABLE public.suppliers ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
     SEQUENCE NAME public.suppliers_id_seq
     START WITH 1
@@ -546,11 +390,6 @@ ALTER TABLE public.suppliers ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
     CACHE 1
 );
 
-
---
--- Name: warehouses; Type: TABLE; Schema: public; Owner: -
---
-
 CREATE TABLE public.warehouses (
     id bigint NOT NULL,
     name character varying(200) NOT NULL,
@@ -558,11 +397,6 @@ CREATE TABLE public.warehouses (
     is_active boolean DEFAULT true NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL
 );
-
-
---
--- Name: warehouses_id_seq; Type: SEQUENCE; Schema: public; Owner: -
---
 
 ALTER TABLE public.warehouses ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
     SEQUENCE NAME public.warehouses_id_seq
@@ -573,432 +407,343 @@ ALTER TABLE public.warehouses ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
     CACHE 1
 );
 
-
---
--- Name: app_users app_users_email_key; Type: CONSTRAINT; Schema: public; Owner: -
---
-
 ALTER TABLE ONLY public.app_users
     ADD CONSTRAINT app_users_email_key UNIQUE (email);
-
-
---
--- Name: app_users app_users_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
 
 ALTER TABLE ONLY public.app_users
     ADD CONSTRAINT app_users_pkey PRIMARY KEY (id);
 
-
---
--- Name: audit_logs audit_logs_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
 ALTER TABLE ONLY public.audit_logs
     ADD CONSTRAINT audit_logs_pkey PRIMARY KEY (id);
-
-
---
--- Name: categories categories_name_key; Type: CONSTRAINT; Schema: public; Owner: -
---
 
 ALTER TABLE ONLY public.categories
     ADD CONSTRAINT categories_name_key UNIQUE (name);
 
-
---
--- Name: categories categories_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
 ALTER TABLE ONLY public.categories
     ADD CONSTRAINT categories_pkey PRIMARY KEY (id);
-
-
---
--- Name: customers customers_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
 
 ALTER TABLE ONLY public.customers
     ADD CONSTRAINT customers_pkey PRIMARY KEY (id);
 
-
---
--- Name: inventory_balances inventory_balances_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
 ALTER TABLE ONLY public.inventory_balances
     ADD CONSTRAINT inventory_balances_pkey PRIMARY KEY (product_id, warehouse_id);
-
-
---
--- Name: inventory_movements inventory_movements_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
 
 ALTER TABLE ONLY public.inventory_movements
     ADD CONSTRAINT inventory_movements_pkey PRIMARY KEY (id);
 
-
---
--- Name: payments payments_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
 ALTER TABLE ONLY public.payments
     ADD CONSTRAINT payments_pkey PRIMARY KEY (id);
-
-
---
--- Name: products products_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
 
 ALTER TABLE ONLY public.products
     ADD CONSTRAINT products_pkey PRIMARY KEY (id);
 
-
---
--- Name: products products_sku_key; Type: CONSTRAINT; Schema: public; Owner: -
---
-
 ALTER TABLE ONLY public.products
     ADD CONSTRAINT products_sku_key UNIQUE (sku);
-
-
---
--- Name: purchase_items purchase_items_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
 
 ALTER TABLE ONLY public.purchase_items
     ADD CONSTRAINT purchase_items_pkey PRIMARY KEY (id);
 
-
---
--- Name: purchases purchases_invoice_number_key; Type: CONSTRAINT; Schema: public; Owner: -
---
-
 ALTER TABLE ONLY public.purchases
     ADD CONSTRAINT purchases_invoice_number_key UNIQUE (invoice_number);
-
-
---
--- Name: purchases purchases_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
 
 ALTER TABLE ONLY public.purchases
     ADD CONSTRAINT purchases_pkey PRIMARY KEY (id);
 
-
---
--- Name: sale_items sale_items_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
 ALTER TABLE ONLY public.sale_items
     ADD CONSTRAINT sale_items_pkey PRIMARY KEY (id);
-
-
---
--- Name: sales sales_client_transaction_id_key; Type: CONSTRAINT; Schema: public; Owner: -
---
 
 ALTER TABLE ONLY public.sales
     ADD CONSTRAINT sales_client_transaction_id_key UNIQUE (client_transaction_id);
 
-
---
--- Name: sales sales_invoice_number_key; Type: CONSTRAINT; Schema: public; Owner: -
---
-
 ALTER TABLE ONLY public.sales
     ADD CONSTRAINT sales_invoice_number_key UNIQUE (invoice_number);
-
-
---
--- Name: sales sales_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
 
 ALTER TABLE ONLY public.sales
     ADD CONSTRAINT sales_pkey PRIMARY KEY (id);
 
-
---
--- Name: supplier_payments supplier_payments_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
 ALTER TABLE ONLY public.supplier_payments
     ADD CONSTRAINT supplier_payments_pkey PRIMARY KEY (id);
-
-
---
--- Name: suppliers suppliers_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
 
 ALTER TABLE ONLY public.suppliers
     ADD CONSTRAINT suppliers_pkey PRIMARY KEY (id);
 
-
---
--- Name: warehouses warehouses_name_key; Type: CONSTRAINT; Schema: public; Owner: -
---
-
 ALTER TABLE ONLY public.warehouses
     ADD CONSTRAINT warehouses_name_key UNIQUE (name);
-
-
---
--- Name: warehouses warehouses_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
 
 ALTER TABLE ONLY public.warehouses
     ADD CONSTRAINT warehouses_pkey PRIMARY KEY (id);
 
-
---
--- Name: idx_audit_logs_created_at; Type: INDEX; Schema: public; Owner: -
---
-
 CREATE INDEX idx_audit_logs_created_at ON public.audit_logs USING btree (created_at);
-
-
---
--- Name: idx_inventory_movements_warehouse_date; Type: INDEX; Schema: public; Owner: -
---
 
 CREATE INDEX idx_inventory_movements_warehouse_date ON public.inventory_movements USING btree (warehouse_id, created_at);
 
-
---
--- Name: idx_payment_sale; Type: INDEX; Schema: public; Owner: -
---
-
 CREATE INDEX idx_payment_sale ON public.payments USING btree (sale_id);
-
-
---
--- Name: idx_products_category; Type: INDEX; Schema: public; Owner: -
---
 
 CREATE INDEX idx_products_category ON public.products USING btree (category_id);
 
-
---
--- Name: idx_sale_items_product; Type: INDEX; Schema: public; Owner: -
---
-
 CREATE INDEX idx_sale_items_product ON public.sale_items USING btree (product_id);
-
-
---
--- Name: idx_sales_created_at; Type: INDEX; Schema: public; Owner: -
---
 
 CREATE INDEX idx_sales_created_at ON public.sales USING btree (created_at);
 
-
---
--- Name: idx_sales_item_sale; Type: INDEX; Schema: public; Owner: -
---
-
 CREATE INDEX idx_sales_item_sale ON public.sale_items USING btree (sale_id);
-
-
---
--- Name: idx_sales_status; Type: INDEX; Schema: public; Owner: -
---
 
 CREATE INDEX idx_sales_status ON public.sales USING btree (status);
 
-
---
--- Name: idx_sales_user; Type: INDEX; Schema: public; Owner: -
---
-
 CREATE INDEX idx_sales_user ON public.sales USING btree (user_id);
 
-
---
--- Name: inventory_movements trg_apply_inventory_movement; Type: TRIGGER; Schema: public; Owner: -
---
-
 CREATE TRIGGER trg_apply_inventory_movement BEFORE INSERT ON public.inventory_movements FOR EACH ROW EXECUTE FUNCTION public.apply_inventory_movement();
-
-
---
--- Name: audit_logs audit_logs_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
 
 ALTER TABLE ONLY public.audit_logs
     ADD CONSTRAINT audit_logs_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.app_users(id);
 
-
---
--- Name: inventory_balances inventory_balances_product_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
 ALTER TABLE ONLY public.inventory_balances
     ADD CONSTRAINT inventory_balances_product_id_fkey FOREIGN KEY (product_id) REFERENCES public.products(id);
-
-
---
--- Name: inventory_balances inventory_balances_warehouse_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
 
 ALTER TABLE ONLY public.inventory_balances
     ADD CONSTRAINT inventory_balances_warehouse_id_fkey FOREIGN KEY (warehouse_id) REFERENCES public.warehouses(id);
 
-
---
--- Name: inventory_movements inventory_movements_approved_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
 ALTER TABLE ONLY public.inventory_movements
     ADD CONSTRAINT inventory_movements_approved_by_fkey FOREIGN KEY (approved_by) REFERENCES public.app_users(id);
-
-
---
--- Name: inventory_movements inventory_movements_product_id_warehouse_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
 
 ALTER TABLE ONLY public.inventory_movements
     ADD CONSTRAINT inventory_movements_product_id_warehouse_id_fkey FOREIGN KEY (product_id, warehouse_id) REFERENCES public.inventory_balances(product_id, warehouse_id) DEFERRABLE INITIALLY DEFERRED;
 
-
---
--- Name: inventory_movements inventory_movements_purchase_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
 ALTER TABLE ONLY public.inventory_movements
     ADD CONSTRAINT inventory_movements_purchase_id_fkey FOREIGN KEY (purchase_id) REFERENCES public.purchases(id) ON DELETE RESTRICT;
-
-
---
--- Name: inventory_movements inventory_movements_sale_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
 
 ALTER TABLE ONLY public.inventory_movements
     ADD CONSTRAINT inventory_movements_sale_id_fkey FOREIGN KEY (sale_id) REFERENCES public.sales(id);
 
-
---
--- Name: inventory_movements inventory_movements_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
 ALTER TABLE ONLY public.inventory_movements
     ADD CONSTRAINT inventory_movements_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.app_users(id);
-
-
---
--- Name: payments payments_sale_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
 
 ALTER TABLE ONLY public.payments
     ADD CONSTRAINT payments_sale_id_fkey FOREIGN KEY (sale_id) REFERENCES public.sales(id) ON DELETE RESTRICT;
 
-
---
--- Name: products products_category_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
 ALTER TABLE ONLY public.products
     ADD CONSTRAINT products_category_id_fkey FOREIGN KEY (category_id) REFERENCES public.categories(id);
-
-
---
--- Name: purchase_items purchase_items_product_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
 
 ALTER TABLE ONLY public.purchase_items
     ADD CONSTRAINT purchase_items_product_id_fkey FOREIGN KEY (product_id) REFERENCES public.products(id) ON DELETE RESTRICT;
 
-
---
--- Name: purchase_items purchase_items_purchase_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
 ALTER TABLE ONLY public.purchase_items
     ADD CONSTRAINT purchase_items_purchase_id_fkey FOREIGN KEY (purchase_id) REFERENCES public.purchases(id) ON DELETE RESTRICT;
-
-
---
--- Name: purchases purchases_created_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
 
 ALTER TABLE ONLY public.purchases
     ADD CONSTRAINT purchases_created_by_fkey FOREIGN KEY (created_by) REFERENCES public.app_users(id) ON DELETE RESTRICT;
 
-
---
--- Name: purchases purchases_supplier_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
 ALTER TABLE ONLY public.purchases
     ADD CONSTRAINT purchases_supplier_id_fkey FOREIGN KEY (supplier_id) REFERENCES public.suppliers(id) ON DELETE RESTRICT;
-
-
---
--- Name: purchases purchases_warehouse_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
 
 ALTER TABLE ONLY public.purchases
     ADD CONSTRAINT purchases_warehouse_id_fkey FOREIGN KEY (warehouse_id) REFERENCES public.warehouses(id) ON DELETE RESTRICT;
 
-
---
--- Name: sale_items sale_items_product_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
 ALTER TABLE ONLY public.sale_items
     ADD CONSTRAINT sale_items_product_id_fkey FOREIGN KEY (product_id) REFERENCES public.products(id);
-
-
---
--- Name: sale_items sale_items_sale_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
 
 ALTER TABLE ONLY public.sale_items
     ADD CONSTRAINT sale_items_sale_id_fkey FOREIGN KEY (sale_id) REFERENCES public.sales(id) ON DELETE RESTRICT;
 
-
---
--- Name: sales sales_customer_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
 ALTER TABLE ONLY public.sales
     ADD CONSTRAINT sales_customer_id_fkey FOREIGN KEY (customer_id) REFERENCES public.customers(id);
-
-
---
--- Name: sales sales_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
 
 ALTER TABLE ONLY public.sales
     ADD CONSTRAINT sales_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.app_users(id);
 
-
---
--- Name: sales sales_warehouse_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
 ALTER TABLE ONLY public.sales
     ADD CONSTRAINT sales_warehouse_id_fkey FOREIGN KEY (warehouse_id) REFERENCES public.warehouses(id);
-
-
---
--- Name: supplier_payments supplier_payments_paid_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
 
 ALTER TABLE ONLY public.supplier_payments
     ADD CONSTRAINT supplier_payments_paid_by_fkey FOREIGN KEY (paid_by) REFERENCES public.app_users(id) ON DELETE RESTRICT;
 
-
---
--- Name: supplier_payments supplier_payments_purchase_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
 ALTER TABLE ONLY public.supplier_payments
     ADD CONSTRAINT supplier_payments_purchase_id_fkey FOREIGN KEY (purchase_id) REFERENCES public.purchases(id) ON DELETE RESTRICT;
 
+-- V2__create_refresh_token.sql
+CREATE TABLE refresh_tokens (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
 
---
--- PostgreSQL database dump complete
---
+    user_id BIGINT NOT NULL,
 
-\unrestrict CFNaQS2fXahZHeLCgIknNwycOcT3sf8kZUjrMLlfzn02BAPPL7tFHQqFzC6A4cA
+    token_hash VARCHAR(64) NOT NULL UNIQUE,
+
+    expires_at TIMESTAMPTZ NOT NULL,
+
+    revoked_at TIMESTAMPTZ,
+
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+
+    CONSTRAINT fk_refresh_tokens_user
+        FOREIGN KEY (user_id)
+        REFERENCES app_users(id)
+        ON DELETE CASCADE
+);
+
+CREATE INDEX idx_refresh_tokens_user_id
+    ON refresh_tokens(user_id);
+
+CREATE INDEX idx_refresh_tokens_expires_at
+    ON refresh_tokens(expires_at);
+
+-- V3__customer_status.sql
+ALTER TABLE public.customers
+    ADD COLUMN is_active boolean DEFAULT true NOT NULL;
+
+
+-- V4__returns_and_refunds.sql
+CREATE TABLE public.sales_returns (
+    id bigint NOT NULL GENERATED ALWAYS AS IDENTITY,
+    return_number character varying(50) NOT NULL,
+    sale_id bigint NOT NULL,
+    requested_by bigint NOT NULL,
+    approved_by bigint,
+    status character varying(20) DEFAULT 'REQUESTED' NOT NULL,
+    reason text,
+    notes text,
+    inspection_result text,
+    restock boolean DEFAULT true NOT NULL,
+    refund_amount numeric(14,2) DEFAULT 0 NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    completed_at timestamp with time zone,
+    CONSTRAINT sales_returns_status_check CHECK (
+        status::text = ANY (ARRAY['REQUESTED','APPROVED','REJECTED','COMPLETED']::text[])
+    )
+);
+
+ALTER TABLE ONLY public.sales_returns
+    ADD CONSTRAINT sales_returns_pkey PRIMARY KEY (id);
+
+ALTER TABLE ONLY public.sales_returns
+    ADD CONSTRAINT sales_returns_return_number_key UNIQUE (return_number);
+
+ALTER TABLE ONLY public.sales_returns
+    ADD CONSTRAINT sales_returns_sale_id_fkey FOREIGN KEY (sale_id) REFERENCES public.sales(id) ON DELETE RESTRICT;
+
+ALTER TABLE ONLY public.sales_returns
+    ADD CONSTRAINT sales_returns_requested_by_fkey FOREIGN KEY (requested_by) REFERENCES public.app_users(id);
+
+ALTER TABLE ONLY public.sales_returns
+    ADD CONSTRAINT sales_returns_approved_by_fkey FOREIGN KEY (approved_by) REFERENCES public.app_users(id);
+
+CREATE TABLE public.sales_return_items (
+    id bigint NOT NULL GENERATED ALWAYS AS IDENTITY,
+    return_id bigint NOT NULL,
+    sale_item_id bigint NOT NULL,
+    product_id bigint NOT NULL,
+    quantity numeric(12,3) NOT NULL,
+    unit_price numeric(12,2) NOT NULL,
+    subtotal numeric(14,2) NOT NULL,
+    CONSTRAINT sales_return_items_quantity_check CHECK (quantity > 0)
+);
+
+ALTER TABLE ONLY public.sales_return_items
+    ADD CONSTRAINT sales_return_items_pkey PRIMARY KEY (id);
+
+ALTER TABLE ONLY public.sales_return_items
+    ADD CONSTRAINT sales_return_items_return_id_fkey FOREIGN KEY (return_id) REFERENCES public.sales_returns(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY public.sales_return_items
+    ADD CONSTRAINT sales_return_items_sale_item_id_fkey FOREIGN KEY (sale_item_id) REFERENCES public.sale_items(id) ON DELETE RESTRICT;
+
+ALTER TABLE ONLY public.sales_return_items
+    ADD CONSTRAINT sales_return_items_product_id_fkey FOREIGN KEY (product_id) REFERENCES public.products(id);
+
+CREATE TABLE public.purchase_returns (
+    id bigint NOT NULL GENERATED ALWAYS AS IDENTITY,
+    return_number character varying(50) NOT NULL,
+    purchase_id bigint NOT NULL,
+    supplier_id bigint NOT NULL,
+    created_by bigint NOT NULL,
+    status character varying(20) DEFAULT 'COMPLETED' NOT NULL,
+    reason text,
+    total_amount numeric(14,2) DEFAULT 0 NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT purchase_returns_status_check CHECK (
+        status::text = ANY (ARRAY['REQUESTED','APPROVED','COMPLETED']::text[])
+    )
+);
+
+ALTER TABLE ONLY public.purchase_returns
+    ADD CONSTRAINT purchase_returns_pkey PRIMARY KEY (id);
+
+ALTER TABLE ONLY public.purchase_returns
+    ADD CONSTRAINT purchase_returns_return_number_key UNIQUE (return_number);
+
+ALTER TABLE ONLY public.purchase_returns
+    ADD CONSTRAINT purchase_returns_purchase_id_fkey FOREIGN KEY (purchase_id) REFERENCES public.purchases(id) ON DELETE RESTRICT;
+
+ALTER TABLE ONLY public.purchase_returns
+    ADD CONSTRAINT purchase_returns_supplier_id_fkey FOREIGN KEY (supplier_id) REFERENCES public.suppliers(id) ON DELETE RESTRICT;
+
+ALTER TABLE ONLY public.purchase_returns
+    ADD CONSTRAINT purchase_returns_created_by_fkey FOREIGN KEY (created_by) REFERENCES public.app_users(id);
+
+CREATE TABLE public.purchase_return_items (
+    id bigint NOT NULL GENERATED ALWAYS AS IDENTITY,
+    return_id bigint NOT NULL,
+    product_id bigint NOT NULL,
+    quantity numeric(12,3) NOT NULL,
+    unit_cost numeric(12,2) NOT NULL,
+    subtotal numeric(14,2) NOT NULL,
+    CONSTRAINT purchase_return_items_quantity_check CHECK (quantity > 0)
+);
+
+ALTER TABLE ONLY public.purchase_return_items
+    ADD CONSTRAINT purchase_return_items_pkey PRIMARY KEY (id);
+
+ALTER TABLE ONLY public.purchase_return_items
+    ADD CONSTRAINT purchase_return_items_return_id_fkey FOREIGN KEY (return_id) REFERENCES public.purchase_returns(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY public.purchase_return_items
+    ADD CONSTRAINT purchase_return_items_product_id_fkey FOREIGN KEY (product_id) REFERENCES public.products(id);
+
+CREATE INDEX idx_sales_returns_sale ON public.sales_returns USING btree (sale_id);
+
+CREATE INDEX idx_sales_returns_status ON public.sales_returns USING btree (status);
+
+
+-- V5__sale_taxes.sql
+ALTER TABLE public.sales
+    ADD COLUMN tax_rate numeric(5,2) DEFAULT 0 NOT NULL;
+
+ALTER TABLE public.sales
+    ADD COLUMN tax_amount numeric(14,2) DEFAULT 0 NOT NULL;
+
+ALTER TABLE public.sales
+    DROP CONSTRAINT sales_check1;
+
+ALTER TABLE public.sales
+    ADD CONSTRAINT sales_total_formula_check
+    CHECK (total_amount = (subtotal - discount_amount) + tax_amount);
+
+ALTER TABLE public.sales
+    ADD CONSTRAINT sales_tax_rate_check CHECK (tax_rate >= 0 AND tax_rate <= 100);
+
+ALTER TABLE public.sales
+    ADD CONSTRAINT sales_tax_amount_check CHECK (tax_amount >= 0);
+
+
+-- V6__settings_and_audit.sql
+CREATE TABLE public.app_settings (
+    setting_key character varying(100) NOT NULL,
+    setting_value character varying(500) NOT NULL,
+    description character varying(500),
+    updated_by bigint,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+ALTER TABLE ONLY public.app_settings
+    ADD CONSTRAINT app_settings_pkey PRIMARY KEY (setting_key);
+
+ALTER TABLE ONLY public.app_settings
+    ADD CONSTRAINT app_settings_updated_by_fkey FOREIGN KEY (updated_by) REFERENCES public.app_users(id);
+
+INSERT INTO public.app_settings (setting_key, setting_value, description) VALUES
+    ('store.name', 'ShopFlow', 'Store name printed on receipts'),
+    ('tax.default-rate', '0', 'Default tax rate applied to new sales'),
+    ('discount.max-percentage', '100', 'Maximum sale discount as a percentage of the subtotal'),
+    ('inventory.allow-negative', 'false', 'Whether stock may go below zero without approval');
+
+CREATE INDEX idx_audit_logs_entity ON public.audit_logs USING btree (entity_type, entity_id);
 

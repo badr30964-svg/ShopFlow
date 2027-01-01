@@ -30,6 +30,10 @@
 # Logs
 *.log
 
+# Local desktop runtime (embedded PostgreSQL data directory and signing key)
+/data/
+jwt.secret
+
 # OS
 .DS_Store
 Thumbs.db

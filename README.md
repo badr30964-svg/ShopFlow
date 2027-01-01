@@ -84,13 +84,17 @@ For more details, see [Git Workflow & Commit Conventions](docs/git-workflow.md).
 
 ## Project Status
 
-ShopFlow is currently under development.
+ShopFlow is built and released. Version 1.0.0 covers the full workflow: authentication and roles, products and categories, inventory and warehouses, point of sale and sales, customers and payments, suppliers and purchasing, returns, taxes and costing, offline sales with synchronisation, reports, and settings with an audit log. The backend test suite, the Flutter tests and the web build all pass, and every release is produced by the pipeline in `.github/workflows/ci.yml`.
 
-Features and components are being implemented incrementally according to the project requirements and development plan.
+Two limits worth stating plainly:
+
+- The Windows installer has not been run on a real Windows machine yet. It builds in CI and the packaged backend and client flow have been driven end to end on Linux, but the installer UI, the Windows service and the uninstall still need a click-through on Windows.
+- This is a working application, not a production-hardened one. It has no deployment hardening, no backup routine and no load testing.
 
 ## License
 
-No license has been specified yet.
+Proprietary. Copyright (c) 2027 Ahmed Badr, all rights reserved. The source is published so it can be read and reviewed; it may not be copied, modified, redistributed or used commercially without written permission. See [LICENSE](LICENSE).
+
 ## Screenshots
 
 | | |
